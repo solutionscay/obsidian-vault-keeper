@@ -389,7 +389,8 @@ in_orphan_exempt_zone() {
     for zone in "${ORPHAN_ZONES[@]}"; do
         zone=${zone#./}
         [[ "$zone" == */ ]] || zone="$zone/"
-        [[ "$rel" == "$zone"* ]] && return 0
+        # shellcheck disable=SC2053  # intentional glob match: zone may contain ** wildcards
+        [[ "$rel" == $zone* ]] && return 0
     done
     if [ -n "$TEMPLATES_LOCATION" ]; then
         local tpl=${TEMPLATES_LOCATION#./}
