@@ -163,12 +163,17 @@ Renaming is the highest-risk maintenance operation because it can break links.
    file's frontmatter
 7. Verify: re-scan for any remaining references to the old name
 
+### Folder names
+
+When VAULT.md requires Title-Case-With-Hyphens (or another no-space folder rule), run `scripts/rename-folders.sh --apply <vault>` after the recovery snapshot. The script slugs folder names, renames deepest first, and rewrites path-qualified wikilinks, markdown hrefs, and backtick paths. It does not rename note files. It skips `excluded_paths`, `read_only_paths`, and the reports folder. Verify with a second dry-run: zero remaining violations.
+
 ### Edge Cases
 
 - **Daily notes**: never rename (they follow a date convention)
 - **MOCs**: rename cautiously — they're high-link-count hubs
 - **Files with embeddings** `![[old-name]]`: update these too
 - **Canvas files**: if `.canvas` files reference the note, update those references
+- **Folder-only wikilinks** `[[Folder Name]]`: the folder script updates the target; display text after `|` stays human-readable
 
 ---
 

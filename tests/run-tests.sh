@@ -603,6 +603,9 @@ grep -q 'open_items_tracker:' "$REPO_DIR/assets/vault-md-template.md" ||
 grep -q 'quick_win_marker:' "$REPO_DIR/assets/vault-md-template.md" ||
     fail 'The starter template has no quick_win_marker key.'
 
+python3 "$REPO_DIR/scripts/rename_folders.py" --self-test ||
+    fail 'rename_folders self-test failed.'
+
 python3 "$REPO_DIR/tests/test_schema.py"
 python3 "$REPO_DIR/tests/test_audit.py"
 echo 'All tests passed.'

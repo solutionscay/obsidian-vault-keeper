@@ -553,6 +553,7 @@ obsidian-vault-keeper/
 │   └── expansion-ops.md          # Research and expansion procedures
 ├── scripts/
 │   ├── curator-domain-select.sh  # Curator domain rotation (bash)
+│   ├── rename-folders.sh         # Folder slug rename and path rewrite
 │   ├── root-note-organize.sh     # Root note plan and moves (bash)
 │   └── vault-health-scan.sh      # Automated health scan (bash)
 ├── assets/
