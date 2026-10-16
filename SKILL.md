@@ -288,7 +288,7 @@ Produce a diagnostic report covering:
   fewer tags than the VAULT.md `tag_floor` (default 1) — candidates for tag assignment
 - **Empty notes**: files with fewer than 20 non-whitespace body characters
 - **Misplaced notes**: files in folders that don't match their type/status
-- **Misplaced root notes**: root Markdown files not in VAULT.md `root_allowed_files`
+- **Misplaced root files**: root files not in VAULT.md `root_allowed_files`
 
 Run `scripts/steward-audit.sh --json <vault>` first. It combines health,
 frontmatter, tag, root-placement, formatting, and structure checks in one versioned
@@ -312,7 +312,10 @@ similarity, naming violations, tag anomalies, under-tagged notes, sparse
 frontmatter, and misplaced notes (type/status vs folder).
 
 The vault root contains only files in VAULT.md `root_allowed_files`. The defaults are
-`VAULT.md` and `README.md`. Do not create an ordinary note in the vault root.
+`VAULT.md` and `README.md`. This rule covers every file type, including documents,
+images, archives, hidden files, and files without extensions. Do not create ordinary
+content files in the vault root. Detect symbolic links without following them;
+report unsafe moves and active editor locks as deferred items.
 
 Record the report as a summary table with counts per category, then carry the findings
 straight into Phase 2. Do not stop after the report.
@@ -466,7 +469,7 @@ If the vault lacks a `VAULT.md`, scan the vault and generate one:
 2. Sample 20-30 notes to detect naming conventions, frontmatter patterns,
    tag usage, and link style
 3. Identify the most common templates
-4. Detect an existing inbox folder and intentional root Markdown files
+4. Detect an existing inbox folder and intentional root files
 5. Write these values to `inbox_folder` and `root_allowed_files`
 6. Draft a VAULT.md following the schema in `references/vault-config-spec.md`
 7. Write it with detected values and conservative defaults for the rest. Use
@@ -513,11 +516,11 @@ Every Vault Keeper session ends with:
 - After: [counts]
 
 ### Root Folder
-- Total root Markdown files: [count]
+- Total root files: [count]
 - Allowed root files: [count]
-- Misplaced root notes: [count and paths]
-- Moved notes: [count and paths]
-- Deferred notes: [count, paths, and reasons]
+- Misplaced root files: [count and paths]
+- Moved files: [count and paths]
+- Deferred files: [count, paths, and reasons]
 
 ### Curator Focus
 - Domain: [primary domain or none]

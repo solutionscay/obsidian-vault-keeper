@@ -111,7 +111,7 @@ Store this as a working index for all subsequent phases.
 - Report with creation date (older stubs are more likely abandoned)
 
 **Root folder:**
-- List all root Markdown files
+- List all root files
 - Remove files in VAULT.md `root_allowed_files` from the list
 - Classify each remaining file as a misplaced root note
 - Report the total, allowed, and misplaced counts
@@ -434,7 +434,11 @@ Deferred Items.
 ### Root folder
 
 Keep only files in VAULT.md `root_allowed_files` at the vault root. The defaults are
-`VAULT.md` and `README.md`. Do not create an ordinary note at the vault root.
+`VAULT.md` and `README.md`. Check every file type, including hidden files and files
+without extensions. Read frontmatter only from Markdown notes. Other files use the
+inbox fallback. Detect symbolic links without following them and defer their moves.
+Defer active editor lock files and their documents until the editor closes them.
+Respect excluded and read-only paths. Do not create ordinary content files at the root.
 
 Run `scripts/root-note-organize.sh <vault>` to get the move plan. The script uses the
 first destination that these rules supply:

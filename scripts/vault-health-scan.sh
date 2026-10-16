@@ -532,7 +532,9 @@ ROOT_ALLOWED_FILES=(VAULT.md README.md)
 mapfile -t CONFIG_ROOT_ALLOWED_FILES < <(
     read_config_values "Agent Behavior" root_allowed_files
 )
-ROOT_ALLOWED_FILES+=("${CONFIG_ROOT_ALLOWED_FILES[@]}")
+if [ "${#CONFIG_ROOT_ALLOWED_FILES[@]}" -gt 0 ]; then
+    ROOT_ALLOWED_FILES=("${CONFIG_ROOT_ALLOWED_FILES[@]}")
+fi
 
 declare -A ROOT_ALLOWED_MAP=()
 for file in "${ROOT_ALLOWED_FILES[@]}"; do
@@ -645,17 +647,26 @@ for file in "${NOTE_FILES[@]}"; do
 done
 
 ALLOWED_ROOT_NOTES=0
+ROOT_FILES=0
 MISPLACED_ROOT_NOTES=()
-for file in "${NOTE_FILES[@]}"; do
+while IFS= read -r -d '' file; do
     relative_path=${file#"$VAULT_DIR"/}
-    [[ "$relative_path" == */* ]] && continue
+    root_protected=false
+    for path in "${SCAN_EXCLUSIONS[@]}"; do
+        if [ "$relative_path" = "$path" ] || [[ "$relative_path" == "$path/"* ]]; then
+            root_protected=true
+            break
+        fi
+    done
+    [ "$root_protected" = true ] && continue
+    ROOT_FILES=$((ROOT_FILES + 1))
     if [ -n "${ROOT_ALLOWED_MAP[$relative_path]:-}" ]; then
         ALLOWED_ROOT_NOTES=$((ALLOWED_ROOT_NOTES + 1))
     else
         MISPLACED_ROOT_NOTES+=("$relative_path")
-        add_finding warning misplaced-root "$relative_path" "root Markdown file not in root_allowed_files"
+        add_finding warning misplaced-root "$relative_path" "root file not in root_allowed_files"
     fi
-done
+done < <(find "$VAULT_DIR" -maxdepth 1 \( -type f -o -type l \) -print0 | sort -z)
 
 INBOX_FOLDER=$(read_config_scalar "Agent Behavior" inbox_folder)
 if [ -z "$INBOX_FOLDER" ] && [ -d "$VAULT_DIR/00-inbox" ]; then
@@ -736,6 +747,9 @@ render_json() {
     printf '  "counts": {\n'
     printf '    "total_notes": %s,\n' "$TOTAL_NOTES"
     printf '    "root_notes": %s,\n' "$ROOT_NOTES"
+    printf '    "root_files": %s,\n' "$ROOT_FILES"
+    printf '    "allowed_root_files": %s,\n' "$ALLOWED_ROOT_NOTES"
+    printf '    "misplaced_root_files": %s,\n' "${#MISPLACED_ROOT_NOTES[@]}"
     printf '    "misplaced_root_notes": %s,\n' "${#MISPLACED_ROOT_NOTES[@]}"
     printf '    "with_frontmatter": %s,\n' "$HAS_FM"
     printf '    "without_frontmatter": %s,\n' "$NO_FM"
@@ -782,7 +796,7 @@ render_report_md() {
     printf -- '- Orphans: %s (warning)\n' "$ORPHAN_COUNT"
     printf -- '- Duplicate basenames: %s (warning)\n' "$DUPLICATE_COUNT"
     printf -- '- Stale active notes: %s (warning)\n' "$STALE_COUNT"
-    printf -- '- Misplaced root notes: %s (warning)\n' "${#MISPLACED_ROOT_NOTES[@]}"
+    printf -- '- Misplaced root files: %s (warning)\n' "${#MISPLACED_ROOT_NOTES[@]}"
     printf -- '- Empty notes: %s · Stub notes: %s\n' "$EMPTY" "$STUB"
 
     local shown severity category file detail

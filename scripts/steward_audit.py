@@ -106,7 +106,7 @@ def audit(vault):
     sections['structure']['inputs']['placement_rules'] = config.get('Agent Behavior', {}).get('placement_rules', {})
     vocabulary = set(taxonomy.get('valid_tags', []) + taxonomy.get('domain_tags', []) + taxonomy.get('topic_tags', []))
     generated = config.get('Exclusions', {}).get('generated_files', [])
-    root_allowed = {'VAULT.md', 'README.md', *config.get('Agent Behavior', {}).get('root_allowed_files', [])}
+    root_allowed = set(config.get('Agent Behavior', {}).get('root_allowed_files') or ['VAULT.md', 'README.md'])
     inventory = []
     directories = set()
     for rel in note_paths(vault, config, reports):

@@ -232,7 +232,7 @@ bulk_report_above: 3         # file count threshold for a detailed change table
 tag_floor: 1                 # min taxonomy tags per note; below this = under-tagged (0 disables)
 max_new_notes_per_session: 10  # Curator cap; excess gaps queue as next-run targets
 inbox_folder: 00-inbox/      # fallback destination for misplaced root notes
-root_allowed_files:          # Markdown files that can stay at the vault root
+root_allowed_files:          # Files of any type that can stay at the vault root
   - VAULT.md
   - README.md
 placement_rules:             # optional destinations for root notes
@@ -330,7 +330,7 @@ When a vault has no VAULT.md, the Vault Keeper can generate one:
    - Tag usage patterns
 3. Check for existing templates folder
 4. Check for `.obsidian/` to confirm it's an Obsidian vault
-5. Detect an inbox folder and intentional root Markdown files
+5. Detect an inbox folder and intentional root files
 6. Write the detected values to `inbox_folder` and `root_allowed_files`
 7. Draft VAULT.md with detected patterns as defaults
 8. Write the draft with `[detected]` annotations, conservative defaults, and the

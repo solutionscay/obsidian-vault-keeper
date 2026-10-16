@@ -199,7 +199,9 @@ ROOT_ALLOWED_FILES=(VAULT.md README.md)
 mapfile -t CONFIG_ROOT_ALLOWED_FILES < <(
     read_config_values "Agent Behavior" root_allowed_files
 )
-ROOT_ALLOWED_FILES+=("${CONFIG_ROOT_ALLOWED_FILES[@]}")
+if [ "${#CONFIG_ROOT_ALLOWED_FILES[@]}" -gt 0 ]; then
+    ROOT_ALLOWED_FILES=("${CONFIG_ROOT_ALLOWED_FILES[@]}")
+fi
 declare -A ALLOWED=()
 for file in "${ROOT_ALLOWED_FILES[@]}"; do
     ALLOWED["$file"]=1
@@ -305,8 +307,25 @@ while IFS= read -r -d '' source; do
     placement_reason=""
     [ -n "${ALLOWED[$name]:-}" ] && continue
 
-    type=$(frontmatter_value "$source" type)
-    status=$(frontmatter_value "$source" status)
+    if [ -L "$source" ]; then
+        echo "DEFER: $name | symbolic link requires manual placement"
+        record_operation deferred "" "symbolic link requires manual placement"
+        DEFERRED=$((DEFERRED + 1))
+        continue
+    fi
+    if [[ "$name" == .~lock.*# ]] || [ -e "$VAULT_DIR/.~lock.$name#" ] ||
+       [[ "$name" == '~$'* ]] || [ -e "$VAULT_DIR/~\$$name" ]; then
+        echo "DEFER: $name | editor lock; close the document before moving"
+        record_operation deferred "" "editor lock; close the document before moving"
+        DEFERRED=$((DEFERRED + 1))
+        continue
+    fi
+    type=""
+    status=""
+    if [[ "$name" == *.md ]]; then
+        type=$(frontmatter_value "$source" type)
+        status=$(frontmatter_value "$source" status)
+    fi
     type_destination=${PLACEMENT["type/$type"]:-}
     status_destination=${PLACEMENT["status/$status"]:-}
 
@@ -376,7 +395,7 @@ while IFS= read -r -d '' source; do
     record_operation moved "$destination_folder/$name" ""
     echo "MOVE: $name -> $destination_folder/$name | reason: $placement_reason"
     MOVED=$((MOVED + 1))
-done < <(find "$VAULT_DIR" -maxdepth 1 -type f -name '*.md' -print0 | sort -z)
+done < <(find "$VAULT_DIR" -maxdepth 1 \( -type f -o -type l \) -print0 | sort -z)
 
 echo "Moved notes: $MOVED"
 echo "Deferred notes: $DEFERRED"
