@@ -84,6 +84,11 @@ can move, rename, merge, and format notes after it creates the required recovery
 It defers only ambiguous or unsafe work. The Curator changes its primary domain after
 three consecutive runs unless the operator renews that domain.
 
+Merges are verified by readback. Before a duplicate becomes a forwarding stub,
+`scripts/merge_readback.py` checks that every paragraph, list item, table row, code
+block, link, tag and the duplicate's name landed in the merged note, and names any
+that did not. "Preserve all unique content" becomes a check, not a promise.
+
 The Steward keeps ordinary notes out of the vault root. VAULT.md defines the allowed
 root files, the inbox folder, and optional placement rules. The Steward applies clear
 root-note moves and updates affected links.
@@ -104,6 +109,7 @@ obsidian-vault-keeper/
   scripts/
     steward-audit.sh          combined Steward audit and JSON envelope
     curator-domain-select.sh   Curator domain rotation (bash)
+    merge_readback.py          verifies a merge kept every content unit of the duplicate
     root-note-organize.sh      root note plan and moves (bash)
     vault-health-scan.sh       deterministic health diagnostics + report envelope (bash)
     open-items-scan.sh         open-items tracker: ranking, quick wins, integrity (bash)

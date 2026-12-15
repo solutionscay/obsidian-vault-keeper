@@ -605,6 +605,7 @@ grep -q 'quick_win_marker:' "$REPO_DIR/assets/vault-md-template.md" ||
 
 python3 "$REPO_DIR/scripts/rename_folders.py" --self-test ||
     fail 'rename_folders self-test failed.'
+python3 "$REPO_DIR/tests/test_merge_readback.py"
 
 python3 "$REPO_DIR/tests/test_schema.py"
 python3 "$REPO_DIR/tests/test_audit.py"

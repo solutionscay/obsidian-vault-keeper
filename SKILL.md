@@ -349,7 +349,14 @@ Read `references/maintenance-ops.md` for detailed procedures on each operation.
 Identify and merge duplicates:
 
 1. Compare the two (or more) candidate notes side by side
-2. Build a merged version that preserves all unique content
+2. Build a merged version that preserves all unique content, then verify it by
+   readback before anything is archived: `scripts/merge_readback.py <vault> <duplicate>
+   <primary> [--also <other destination>]`. Every paragraph, list item, table row, code
+   block, link, URL, tag and the duplicate's name must be found in a destination. Place
+   each `missing` unit, or run with `--carry` to append it verbatim under a
+   `[NEEDS READBACK]` section of the primary; a missing unit blocks that unit's removal,
+   not the whole merge. List each `reworded` unit in the session summary as a meaning
+   change to review.
 3. Keep the note with more inbound links as the primary
 4. Redirect the other(s) to an alias in the primary's frontmatter
 5. Move the duplicate(s) to archive with a forwarding note
