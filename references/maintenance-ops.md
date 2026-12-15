@@ -285,7 +285,13 @@ VAULT.md structural invariants (for example, every folder keeps its hub).
    - Combines body content with clear section attribution where origins differ
    - Preserves all source URLs from both notes
    - Takes the earlier `created` date
-4. Verify that the merged draft preserves all unique content and sources
+4. Verify that the merged draft preserves all unique content and sources by readback:
+   run `scripts/merge_readback.py <vault> <duplicate> <primary>` (add `--also <note>` for
+   each other destination that received a section). Exit 1 lists `missing` units: place
+   them, or pass `--carry` to append them verbatim to the primary under
+   `## Carried from [[duplicate]] [NEEDS READBACK]`. `reworded` units (most of their words
+   found together, wording changed) are a meaning change; name each in the session
+   summary. Do not replace the duplicate with its stub until the readback exits 0.
 5. Apply the merge:
    - Write the merged content to the primary note
    - Replace the duplicate with a forwarding stub. Keep the vault's required keys
