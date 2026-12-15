@@ -264,6 +264,28 @@ a tracker that lies is worse than no tracker). It writes `open-items-latest.md` 
 reference tracker IDs instead of restating items; continuity stops depending on
 reading the right summary file.
 
+## Append-Only History
+
+Formatting may change in place; what a note says was true may not. When a session
+changes a note's content, it adds a dated entry under the note's `## Updates` heading
+(`### YYYY-MM-DD - what changed and why`) as well as editing the body. When a stale line
+must be corrected in place, correct it and record the correction as an entry. An agent
+that "improves" a note by rewriting it can silently destroy the only record of why
+something was believed, and later sessions cannot tell a correction from a regression.
+
+Two tools keep this discipline cheap at scale:
+
+- `scripts/log_append.py NOTE --text ...` appends to a log note that several sessions
+  write (a shared session log, a daily note, an activity log). It takes a lock, opens the
+  file in append mode, and verifies the old bytes are still a prefix afterwards. Never
+  write such a note with a whole-file write: a read-modify-write from one session erases
+  every entry another session added in between.
+- `scripts/rolloff_updates.py <vault> --scan --apply` keeps append-only notes readable.
+  For notes over `rolloff_min_bytes`, it moves `## Updates` entries older than
+  `rolloff_after_days` (always keeping the newest 10) byte-for-byte into
+  `<note> - updates archive.md`, leaves one `> Older updates: [[...]]` pointer, and
+  proves nothing was lost before and after writing. History moves; it is never cut.
+
 ## Mode 1: Steward (Maintenance)
 
 Trigger phrases: "clean up my vault", "standardize my notes", "fix my vault",
@@ -458,7 +480,7 @@ For notes flagged as stale:
 
 1. Search the web for updated information on the note's topic
 2. Apply the additions and corrections directly; git or the snapshot is the review record
-3. Update the vault's modification-date field (per VAULT.md schema) in place; never introduce a field the schema does not define
+3. Update the vault's modification-date field (per VAULT.md schema) in place; never introduce a field the schema does not define, and add a dated `## Updates` entry naming what changed (see Append-Only History)
 4. Add new sources alongside existing ones (never remove old sources)
 
 ## Generating a VAULT.md

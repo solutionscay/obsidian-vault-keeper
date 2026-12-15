@@ -79,6 +79,12 @@ open-items scan ranks what's open by urgency and age, surfaces rows marked
 hands the next session its starting queue — so nothing depends on reading the
 right session summary, and no thread silently drops.
 
+Content history is append-only: a change to what a note says gets a dated entry
+under its `## Updates` heading. `scripts/log_append.py` appends to notes that several
+sessions share, using a lock and a prefix check so no session can erase another's
+entries. `scripts/rolloff_updates.py` moves old entries out of oversized notes into a
+linked archive note, verbatim and with proof that nothing was lost.
+
 Interactive, unattended, and scheduled sessions use autonomy by default. The skill
 can move, rename, merge, and format notes after it creates the required recovery point.
 It defers only ambiguous or unsafe work. The Curator changes its primary domain after
@@ -105,6 +111,8 @@ obsidian-vault-keeper/
     steward-audit.sh          combined Steward audit and JSON envelope
     curator-domain-select.sh   Curator domain rotation (bash)
     root-note-organize.sh      root note plan and moves (bash)
+    rolloff_updates.py         moves old Updates entries to a linked archive note, verbatim
+    log_append.py              locked, append-only writer for shared log notes
     vault-health-scan.sh       deterministic health diagnostics + report envelope (bash)
     open-items-scan.sh         open-items tracker: ranking, quick wins, integrity (bash)
   assets/

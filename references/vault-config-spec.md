@@ -286,6 +286,33 @@ visible backlog. `--strict` makes the scan exit 2 when any error exists — usef
 for automation; the default exit stays 0 so autonomous sessions are never
 blocked by a report.
 
+### Append-only history: Updates logs and shared log notes
+
+A note's content history lives under one `## Updates` heading as dated entries:
+
+```markdown
+## Updates
+
+### 2026-03-02 - Ratio corrected to 1:16 after re-reading the source
+The earlier 1:15 came from a misread table. Source: <url>
+```
+
+`scripts/rolloff_updates.py <vault> NOTE...` (or `--scan` for every note of at least
+`rolloff_min_bytes`) plans a roll-off; `--apply` performs it. Entries dated before
+`today - rolloff_after_days` move, except the newest `--keep-min` (default 10). They are
+appended verbatim to `<note> - updates archive.md`, created beside the note (or in
+`archive_folder` when one is set and no archive exists yet). The note keeps one
+`> Older updates: [[<note> - updates archive]]` line under the heading. Headings inside
+fenced code never split an entry, CRLF notes stay CRLF, and sections after Updates (for
+example `## Related`) stay in place. A note with zero or several Updates headings is
+refused (exit 3). If either file changes during the run, the run aborts (exit 4) and
+restores the archive. On a vault without git, `--apply` takes the recovery snapshot first.
+
+`scripts/log_append.py NOTE (--text|--file|--stdin)` is the writer for notes that
+several sessions append to. With `--vault`, it refuses targets in `excluded_paths` or
+`read_only_paths`. A held lock makes a second writer wait (`--wait`, default 30 s) and
+then fail with exit 1; a lock older than 5 minutes is treated as abandoned.
+
 ### The open-items tracker
 
 One markdown file (`open_items_tracker`) holds every open thread as a table row:
