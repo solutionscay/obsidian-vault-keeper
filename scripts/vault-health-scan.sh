@@ -609,6 +609,19 @@ if [ "$STALE_AFTER_DAYS" -gt 0 ]; then
     done
 fi
 
+# --- Contested notes (warning) -----------------------------------------------
+# `contested: true` marks a note that holds two conflicting claims, both kept with
+# their dates and sources. It is a queryable open question, not an error.
+CONTESTED_COUNT=0
+for idx in "${!NOTE_FILES[@]}"; do
+    file=${NOTE_FILES[$idx]}
+    rel=${REL_PATHS[$idx]}
+    is_generated "$rel" && continue
+    note_frontmatter "$file" | grep -qiE "^contested[[:space:]]*:[[:space:]]*['\"]?(true|yes)['\"]?[[:space:]]*$" || continue
+    add_finding warning contested "$rel" "contested: true; conflicting claims are recorded and await resolution"
+    CONTESTED_COUNT=$((CONTESTED_COUNT + 1))
+done
+
 # --- Secret-shaped strings (error for high-confidence patterns) ---------------
 # The finding reports file and line number only — never the matched value.
 # Lines carrying redaction sentinels or obvious placeholders are skipped.
@@ -764,6 +777,7 @@ render_json() {
     printf '    "frontmatter_violations": %s,\n' "$FM_VIOLATION_COUNT"
     printf '    "duplicate_basenames": %s,\n' "$DUPLICATE_COUNT"
     printf '    "stale_notes": %s,\n' "$STALE_COUNT"
+    printf '    "contested_notes": %s,\n' "$CONTESTED_COUNT"
     printf '    "secret_findings": %s,\n' "$SECRET_COUNT"
     printf '    "errors": %s,\n' "$ERROR_TOTAL"
     printf '    "warnings": %s\n' "$WARN_TOTAL"
@@ -797,6 +811,7 @@ render_report_md() {
     printf -- '- Orphans: %s (warning)\n' "$ORPHAN_COUNT"
     printf -- '- Duplicate basenames: %s (warning)\n' "$DUPLICATE_COUNT"
     printf -- '- Stale active notes: %s (warning)\n' "$STALE_COUNT"
+    printf -- '- Contested notes: %s (warning)\n' "$CONTESTED_COUNT"
     printf -- '- Misplaced root files: %s (warning)\n' "${#MISPLACED_ROOT_NOTES[@]}"
     printf -- '- Empty notes: %s · Stub notes: %s\n' "$EMPTY" "$STUB"
 
@@ -929,6 +944,7 @@ else
     echo "  Orphans: $ORPHAN_COUNT (warning)"
     echo "  Duplicate basenames: $DUPLICATE_COUNT (warning)"
     echo "  Stale active notes: $STALE_COUNT (warning)"
+    echo "  Contested notes: $CONTESTED_COUNT (warning)"
     if [ "${#FINDINGS[@]}" -gt 0 ]; then
         echo ""
         for finding in "${FINDINGS[@]}"; do

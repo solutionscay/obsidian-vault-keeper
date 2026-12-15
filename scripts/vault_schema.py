@@ -88,6 +88,8 @@ def valid(value, declaration):
         return isinstance(value, str)
     if declaration == 'list':
         return isinstance(value, list)
+    if declaration == 'boolean':
+        return isinstance(value, bool)
     if declaration == 'date':
         if type(value) is datetime.date:
             return True

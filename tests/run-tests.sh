@@ -603,6 +603,40 @@ grep -q 'open_items_tracker:' "$REPO_DIR/assets/vault-md-template.md" ||
 grep -q 'quick_win_marker:' "$REPO_DIR/assets/vault-md-template.md" ||
     fail 'The starter template has no quick_win_marker key.'
 
+# Deferred items in the newest hand-written session summary must name tracker IDs.
+DEFER_VAULT="$TEST_DIR/deferral-vault"
+mkdir -p "$DEFER_VAULT/.obsidian" "$DEFER_VAULT/90-system" "$DEFER_VAULT/log"
+printf '%s\n' '## Agent Behavior' '' '```yaml' 'session_log_folder: log/' '```' > "$DEFER_VAULT/VAULT.md"
+printf '| B1 | **Tracked item** | a | Opened %s. Owner: **agent**. |\n' "$TODAY" \
+    > "$DEFER_VAULT/90-system/open-items.md"
+printf '%s\n' '## Summary' '### Deferred Items' '- B1 follow up next run' \
+    '- B9 refers to a missing row' '- Re-check the H1 links later' '- none' \
+    '### Next-Run Targets' '- Something without an ID' > "$DEFER_VAULT/log/2026-01-02-session.md"
+printf '%s\n' '### Deferred Items' '- untracked in an older summary' > "$DEFER_VAULT/log/2026-01-01-session.md"
+printf '%s\n' '### Deferred Items' '- stub line' > "$DEFER_VAULT/log/2026-01-03-auto-stub.md"
+DEFER_OUTPUT=$("$ITEMS" "$DEFER_VAULT")
+assert_contains "$DEFER_OUTPUT" 'B9 is not in the tracker'
+assert_contains "$DEFER_OUTPUT" 'deferred item has no tracker ID: Re-check the H1 links later'
+assert_not_contains "$DEFER_OUTPUT" 'B1 is not in the tracker'
+assert_not_contains "$DEFER_OUTPUT" 'Something without an ID'
+assert_not_contains "$DEFER_OUTPUT" 'older summary'
+assert_not_contains "$DEFER_OUTPUT" 'stub line'
+assert_not_contains "$DEFER_OUTPUT" 'tracker ID: none'
+
+# Contested notes are counted separately; contested must be a boolean when declared.
+CONTESTED_VAULT="$TEST_DIR/contested-vault"
+mkdir -p "$CONTESTED_VAULT/.obsidian" "$CONTESTED_VAULT/notes"
+printf '%s\n' '## Frontmatter Schema' '' '```yaml' 'optional:' '  - contested: boolean' '```' \
+    > "$CONTESTED_VAULT/VAULT.md"
+printf -- '---\ncontested: true\n---\n# A\n[[b]]\n' > "$CONTESTED_VAULT/notes/a.md"
+printf -- '---\ncontested: false\n---\n# B\n[[a]] [[c]]\n' > "$CONTESTED_VAULT/notes/b.md"
+printf -- '---\ncontested: "maybe"\n---\n# C\n[[a]]\n' > "$CONTESTED_VAULT/notes/c.md"
+CONTESTED_OUTPUT=$("$SCAN" --json "$CONTESTED_VAULT")
+assert_contains "$CONTESTED_OUTPUT" '"contested_notes": 1,'
+assert_contains "$CONTESTED_OUTPUT" '"category": "contested", "file": "notes/a.md"'
+assert_contains "$CONTESTED_OUTPUT" 'contested: expected boolean'
+assert_not_contains "$CONTESTED_OUTPUT" '"category": "contested", "file": "notes/b.md"'
+
 python3 "$REPO_DIR/scripts/rename_folders.py" --self-test ||
     fail 'rename_folders self-test failed.'
 

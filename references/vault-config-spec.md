@@ -81,6 +81,12 @@ value is derivable from the note, and it assigns `tags` from the taxonomy below.
 properties named in this schema are ever added — enrichment never invents a new key,
 and never overwrites a property that already holds a value.
 
+**Live fields and conflicts.** The optional `next_step`, `blocked_on`, `contested`, and
+`timeline` properties are conventions the skill keeps in step with the note body (see
+SKILL.md "Live frontmatter fields"). Declare them in `optional` to have their types
+validated (`contested: boolean`, `timeline: list`). The health scan reports every note
+with `contested: true` as a `contested` warning and counts them in `contested_notes`.
+
 #### `## Tag Taxonomy`
 The approved tag hierarchy. Tags outside this list are flagged during health scans:
 
@@ -306,6 +312,11 @@ Row anatomy, enforced by `scripts/open-items-scan.sh`:
   strike, never delete.
 - **`(quick)`** (or the configured `quick_win_marker`) marks rows closable in
   minutes; the scan lists them first as default targets for tight scheduled runs.
+
+The scan also reads the newest session summary in `session_log_folder` (coverage stubs
+named `*-auto-stub.md` excluded). Each bullet under a `Deferred Items` heading must name
+an existing tracker ID in a known series (`untracked-deferral` and
+`unknown-deferral-id` warnings otherwise); a bullet that reads `none` is fine.
 
 `scripts/open-items-scan.sh --report <vault>` emits the ranked open list
 (urgency series, then age), quick wins, stale urgent items

@@ -256,6 +256,33 @@ Rules, in force during every session:
   to any row a session could close in minutes. The scan surfaces these first — they
   are the default targets for a tight scheduled run.
 
+A session summary's Deferred Items must name tracker IDs. The scan reads the newest
+summary in `session_log_folder` and warns on each deferred bullet that names no tracker
+ID (`untracked-deferral`) or names an ID the tracker does not hold
+(`unknown-deferral-id`). A deferral without a row is a dropped thread, caught on the
+next run instead of weeks later.
+
+### Live frontmatter fields
+
+A frontmatter field that lies is worse than no field. When the VAULT.md schema
+defines them, treat `status`, `next_step`, `blocked_on`, and the modification-date
+field as live: whenever a session changes what a note says is true, update these fields
+in the same edit as the content. Never leave the update for later. With
+`stale_after_days` set, the health scan flags `status: active` notes that nobody has
+touched.
+
+Two optional fields make conflict and time explicit:
+
+- `contested: true`: new information contradicts the note and the session cannot
+  settle it. Keep both claims in the body, each with its date and source, set the flag,
+  and name the note in the session summary. The operator's explicit statement beats
+  agent inference; a newer source beats an older one. The health scan counts contested
+  notes separately (`contested_notes`), so an open conflict stays visible instead of
+  being settled by whichever session wrote last.
+- `timeline:`: a list of `{fact, from, until, learned, source}` entries for notes
+  whose truth changes over time. It keeps when a fact was true apart from when the
+  vault learned it, so an old note reads as "true until X", not as wrong.
+
 `scripts/open-items-scan.sh --report <vault>` parses the tracker deterministically:
 open items ranked by urgency series and age, the quick-wins list, stale urgent items,
 the next free ID per series, and integrity findings (duplicate IDs are an error —
