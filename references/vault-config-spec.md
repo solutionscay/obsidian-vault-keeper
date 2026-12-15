@@ -264,6 +264,25 @@ id_series_priority:          # tracker ID series, most urgent first; unlisted se
   - B
 ```
 
+### Safety checks: injection scan and propagation map
+
+`scripts/injection_scan.py` flags instruction-shaped text: lines that address an agent
+("ignore all previous instructions", "note to AI agents:", fake `SYSTEM:` or
+`<|im_start|>` markers, requests to send credentials somewhere) and runs of zero-width or
+bidi-control characters. Scan fetched text with `injection_scan.py FILE` or
+`... | injection_scan.py -`; scan the whole vault with `--vault <vault>`, which honors
+`excluded_paths` and skips lines inside an `> [!untrusted]` callout. Exit 1 means
+something was flagged. The patterns are heuristics: a hit asks for a look; it is not a
+verdict. Notes that discuss prompt injection will match, and that is the right result.
+
+`scripts/propagation_check.py` reads the note named by `propagation_map` (Agent
+Behavior). Each table row whose first two cells hold backticked globs is one rule: when
+a changed file matches a glob in the first cell, every glob in the second cell must
+match at least one changed file. `*` also matches across folders. A file that matches
+its own row's surface does not trigger that row. The change set is the working tree
+against `HEAD` (or `--since <ref>`), plus untracked files, or an explicit `--files`
+list. Exit 1 names the rows left incomplete; exit 2 means no map or bad input.
+
 ### The health-scan report envelope
 
 `scripts/vault-health-scan.sh --report <vault>` writes machine- and human-readable
