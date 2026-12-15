@@ -313,6 +313,32 @@ Row anatomy, enforced by `scripts/open-items-scan.sh`:
 findings, through the same report-envelope contract as the health scan
 (`open-items-latest.md` / `.json`, incident-only archive, `--json`, `--strict`).
 
+### Scheduled runs: heartbeat, freshness, coverage stubs
+
+`scripts/heartbeat.sh` is the job a scheduler runs (cron, launchd, Task Scheduler).
+Two keys in Agent Behavior shape it:
+
+```yaml
+report_cadence_days:   # report name (the part before -latest.json) -> max age in days
+  health: 1
+  open-items: 1
+  heartbeat: 1
+  steward: 7           # add any report a scheduled job writes
+sweep_days: 7          # past days inspected for missing session summaries
+```
+
+- `--check` reads each `<reports_folder>/<name>-latest.json`, takes its envelope
+  `date` (the file mtime when the date is absent), and marks it stale when it is older
+  than its cadence. A report listed in `report_cadence_days` that does not exist is
+  stale (`never written`). A report that exists but is not listed uses a 1-day cadence.
+  Exit 3 means stale. This is the check that stays loud when a reporter dies.
+- The default run writes coverage stubs (`<session_log_folder>/<date>-auto-stub.md`)
+  for past days with git changes outside the reports and session-log folders and no
+  summary whose filename contains that date. It then refreshes the health and
+  open-items reports, writes `heartbeat-latest.json`, and commits
+  `auto: daily snapshot <date>`, pushing when a remote exists. A failed push is
+  reported, not fatal. A vault without git skips the commit and says to offer `git init`.
+
 ## Starter Template
 
 A complete starter VAULT.md is available at `assets/vault-md-template.md`.

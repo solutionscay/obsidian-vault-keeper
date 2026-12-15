@@ -224,6 +224,35 @@ Order the eligible domains before selection. Put under-covered domains first. Pu
 `new-territory` candidate last. Use `scripts/curator-domain-select.sh` to apply the
 three-run limit.
 
+## Scheduled Runs
+
+A scheduled vault fails quietly in three ways. The schedule itself can die, and a dead
+maintenance loop looks exactly like a healthy quiet one. A session can crash or forget
+its summary, which leaves a blind spot exactly where work happened. Work done between
+sessions can be lost to a crash before anything commits it. `scripts/heartbeat.sh`
+covers all three:
+
+- `scripts/heartbeat.sh --check <vault>` is read-only. It compares every
+  `*-latest.json` report in the reports folder with its cadence (VAULT.md
+  `report_cadence_days`) and exits 3 when one is stale or was never written. Run it at
+  the start of any interactive session; a stale report becomes a `U`-series tracker
+  row, never a silent pass.
+- `scripts/heartbeat.sh <vault>` is the scheduled job. It writes coverage stubs,
+  refreshes the health and open-items reports, writes `heartbeat-latest.json` (so the
+  heartbeat watches itself), and commits `auto: daily snapshot <date>`, pushing when a
+  remote is configured.
+- Coverage stubs: for each past day (VAULT.md `sweep_days`, default 7) whose git history
+  touched the vault but has no session summary in `session_log_folder`, it writes
+  `<date>-auto-stub.md`. A stub never overwrites a file, declares its own low trust in
+  its body, and is superseded by any hand-written summary for that day. Today is never
+  stubbed, because a session may still be running.
+
+Git is the spine. On first contact with a vault that has no git, offer `git init` and a
+`.gitignore` in the session summary before relying on snapshots. When a session finishes
+something meaningful, commit it right away with a message named after the work (a
+milestone commit). Heartbeat commits always start with `auto:`, so the two kinds stay
+apart in `git log`.
+
 ## Open Items Tracker
 
 Session summaries alone cannot carry continuity: anything deferred two sessions ago

@@ -608,4 +608,5 @@ python3 "$REPO_DIR/scripts/rename_folders.py" --self-test ||
 
 python3 "$REPO_DIR/tests/test_schema.py"
 python3 "$REPO_DIR/tests/test_audit.py"
+python3 "$REPO_DIR/tests/test_heartbeat.py"
 echo 'All tests passed.'

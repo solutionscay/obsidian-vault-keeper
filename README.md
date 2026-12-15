@@ -88,6 +88,12 @@ The Steward keeps ordinary notes out of the vault root. VAULT.md defines the all
 root files, the inbox folder, and optional placement rules. The Steward applies clear
 root-note moves and updates affected links.
 
+For scheduled runs, `scripts/heartbeat.sh <vault>` writes coverage stubs for days
+that changed but have no session summary, refreshes the reports, and commits a daily
+`auto:` snapshot. `scripts/heartbeat.sh --check <vault>` watches the watchers:
+it exits 3 when any report is older than its cadence, so a scheduler that silently
+died gets noticed within one cadence period.
+
 For a vault with no git, set `git_aware: false` in `VAULT.md` and give a snapshot path
 in `external_archive`. The skill makes a snapshot before the first write. It uses that
 snapshot as the recovery point.
@@ -107,6 +113,7 @@ obsidian-vault-keeper/
     root-note-organize.sh      root note plan and moves (bash)
     vault-health-scan.sh       deterministic health diagnostics + report envelope (bash)
     open-items-scan.sh         open-items tracker: ranking, quick wins, integrity (bash)
+    heartbeat.sh               scheduled heartbeat, report freshness, coverage stubs
   assets/
     vault-md-template.md       a copy-and-edit VAULT.md starter
   tests/
