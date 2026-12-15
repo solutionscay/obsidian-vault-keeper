@@ -607,5 +607,6 @@ python3 "$REPO_DIR/scripts/rename_folders.py" --self-test ||
     fail 'rename_folders self-test failed.'
 
 python3 "$REPO_DIR/tests/test_schema.py"
+python3 "$REPO_DIR/tests/test_history.py"
 python3 "$REPO_DIR/tests/test_audit.py"
 echo 'All tests passed.'

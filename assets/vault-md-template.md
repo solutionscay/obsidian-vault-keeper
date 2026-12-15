@@ -205,6 +205,8 @@ placement_rules:
 git_aware: true
 provenance: strict
 ai_content_marking: callout
+rolloff_after_days: 90       # rolloff_updates.py: dated Updates entries older than this move to an archive note
+rolloff_min_bytes: 60000     # rolloff_updates.py --scan only touches notes at least this large
 session_log_folder: 90-system/session-log/
 reports_folder: _reports/    # health-scan report envelope; always excluded from scans
 stale_after_days: 0          # flag `status: active` notes untouched this many days (0 disables)
