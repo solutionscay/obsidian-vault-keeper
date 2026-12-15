@@ -56,6 +56,10 @@ optional:
   - type: enum [note, moc, daily, meeting, decision, reference, person]
   - confidence: enum [high, medium, low, unverified]
   - ai_generated: boolean
+  - next_step: string        # live: update in the same edit as the content it describes
+  - blocked_on: string       # live
+  - contested: boolean       # true = conflicting claims kept with dates and sources
+  - timeline: list           # [{fact, from, until, learned, source}]
 ```
 
 ## Tag Taxonomy

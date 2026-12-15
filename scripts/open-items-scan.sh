@@ -318,6 +318,52 @@ elif [ "$TRACKER_CONFIGURED" -eq 1 ]; then
     :
 fi
 
+# --- Deferred items without a tracker row -------------------------------------
+# A session that defers work in its summary but opens no tracker row has dropped
+# the thread: nothing reads old summaries. Check the newest hand-written summary
+# in session_log_folder: every Deferred Items bullet must name a tracker ID that
+# exists. Only IDs in a known series count, so "H1" or "MOC2" in prose is ignored.
+SUMMARY_REL=""
+SESSION_LOG_RAW=$(read_config_scalar "Agent Behavior" session_log_folder)
+if [ "$TRACKER_PRESENT" -eq 1 ] && [ -n "$SESSION_LOG_RAW" ] &&
+   SESSION_LOG_REL=$(safe_relative_path "$SESSION_LOG_RAW") &&
+   [ -d "$VAULT_DIR/$SESSION_LOG_REL" ]; then
+    SUMMARY_REL=$(cd "$VAULT_DIR" &&
+        find "$SESSION_LOG_REL" -maxdepth 1 -type f -name '*.md' ! -name '*-auto-stub.md' |
+        LC_ALL=C sort | tail -n 1)
+fi
+if [ -n "$SUMMARY_REL" ]; then
+    in_deferred=0
+    line_no=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        line_no=$((line_no + 1))
+        line=${line%$'\r'}
+        if [[ "$line" =~ ^#+[[:space:]] ]]; then
+            in_deferred=0
+            [[ "$line" =~ ^#+[[:space:]]+Deferred[[:space:]]+Items ]] && in_deferred=1
+            continue
+        fi
+        [ "$in_deferred" -eq 1 ] || continue
+        [[ "$line" =~ ^[[:space:]]*[-*][[:space:]]+(.*)$ ]] || continue
+        item=${BASH_REMATCH[1]}
+        case "$(printf '%s' "$item" | tr '[:upper:]' '[:lower:]')" in
+            none|none.|n/a|"") continue ;;
+        esac
+        known=0
+        for token in $(printf '%s' "$item" | grep -oE '[A-Z]+[0-9]+' || true); do
+            token_series=$(printf '%s' "$token" | grep -oE '^[A-Z]+')
+            [ -n "${SERIES_MAX[$token_series]+set}" ] || continue
+            known=1
+            if [ -z "${SEEN_IDS[$token]:-}" ]; then
+                add_finding warning unknown-deferral-id "$SUMMARY_REL" "line $line_no: $token is not in the tracker"
+            fi
+        done
+        if [ "$known" -eq 0 ]; then
+            add_finding warning untracked-deferral "$SUMMARY_REL" "line $line_no: deferred item has no tracker ID: ${item:0:120}"
+        fi
+    done < "$VAULT_DIR/$SUMMARY_REL"
+fi
+
 # --- Ranked views -------------------------------------------------------------
 RANKED_IDS=()
 if [ "${#OPEN_IDS[@]}" -gt 0 ]; then
