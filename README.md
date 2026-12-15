@@ -71,6 +71,12 @@ judgment is spent on interpreting and fixing findings, not on re-deriving them.
 `--strict` gives automation a real exit code; the default exit never blocks a
 session on a report.
 
+Two checks protect the vault from its own future readers. `scripts/injection_scan.py`
+flags instruction-shaped text in fetched content before it enters a note, because a
+later session reads the vault as trusted context. `scripts/propagation_check.py` reads
+the vault's propagation map ("when X changes, also update Y") and names the coupled
+surfaces a change set missed.
+
 Every session ends by settling the open-items tracker: each unfinished or
 follow-up-pending thread gets a self-contained row with a never-reused ID, an
 open date, and an owner; completed rows are struck, never deleted. The
@@ -103,6 +109,8 @@ obsidian-vault-keeper/
     expansion-ops.md           Curator procedures (how)
   scripts/
     steward-audit.sh          combined Steward audit and JSON envelope
+    injection_scan.py          flags instruction-shaped text in fetched content or notes
+    propagation_check.py       checks a change set against the propagation map
     curator-domain-select.sh   Curator domain rotation (bash)
     root-note-organize.sh      root note plan and moves (bash)
     vault-health-scan.sh       deterministic health diagnostics + report envelope (bash)

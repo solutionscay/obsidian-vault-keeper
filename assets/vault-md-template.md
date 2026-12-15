@@ -203,6 +203,7 @@ placement_rules:
   type/reference: 30-resources/
   status/archive: 40-archive/
 git_aware: true
+propagation_map: 90-system/propagation-map.md  # "when X changes, also update Y" table; checked by propagation_check.py
 provenance: strict
 ai_content_marking: callout
 session_log_folder: 90-system/session-log/
