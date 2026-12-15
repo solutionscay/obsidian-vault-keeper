@@ -216,4 +216,9 @@ id_series_priority:          # ranking order for tracker ID series, most urgent 
   - D                        # decision pending the operator
   - W                        # this week
   - B                        # build / follow-up owned by the agent
+report_cadence_days:         # heartbeat --check: max age in days per -latest report
+  health: 1
+  open-items: 1
+  heartbeat: 1
+sweep_days: 7                # past days the heartbeat checks for missing session summaries
 ```
